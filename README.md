@@ -82,7 +82,7 @@ uv run main.py
 Ao executar a aplicação, será apresentado um menu com as seguintes opções:
 
 1. Cadastrar tarefa.
-2. Listar tarefas cadastradas.
+2. Listar tarefas cadastradas, ordenadas da data mais próxima para a mais distante. Tarefas sem data ficam por último.
 3. Sair.
 
 Para cadastrar uma tarefa, basta descrever a atividade em linguagem natural. O modelo de linguagem interpretará o texto e retornará as informações no formato definido pela aplicação.
@@ -98,4 +98,5 @@ As tarefas são armazenadas localmente no arquivo `tarefas.txt`, utilizando o fo
  1. tarefa de machine learning pra quinta valendo nota
  2. trabalho de k8s em sistemas distribuidos pra próxima semana
  3. tarefa de IHC pra entregar nesse domingo
+ 4. modulo de questões de arquitetura de computadores para quarta da próxima semana
 

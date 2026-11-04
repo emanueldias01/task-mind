@@ -38,7 +38,9 @@ def show_tasks():
         print("\nNenhuma tarefa cadastrada.")
         return
 
-    print("\n--- TAREFAS CADASTRADAS ---")
+    tasks.sort(key=lambda task: (task.data is None, task.data))
+
+    print("\n--- TAREFAS CADASTRADAS (por data) ---")
 
     for index, task in enumerate(tasks, start=1):
         print(f"\nTarefa {index}")
