@@ -13,6 +13,7 @@ from services.errors import (
     ServiceUnavailableError,
 )
 from services.files import save_tarefa
+from services.logging_config import log_event
 
 
 def prepare_prompt(description: str, current_date: date | None = None) -> str:
@@ -38,8 +39,15 @@ def prepare_prompt(description: str, current_date: date | None = None) -> str:
 
 def build_model(config: AppConfig):
     try:
-        return init_chat_model(model=config.model, model_provider=config.provider)
+        return init_chat_model(
+            model=config.model,
+            model_provider=config.provider,
+            temperature=config.temperature,
+            max_output_tokens=config.max_tokens,
+            timeout=config.timeout_seconds,
+        )
     except Exception as error:
+        log_event("model_initialization_failed")
         raise _classify_llm_error(error) from error
 
 
@@ -57,17 +65,23 @@ def request_task(
             error, (CredentialError, ServiceUnavailableError, CommunicationError)
         ):
             raise
+        log_event("llm_request_failed")
         raise _classify_llm_error(error) from error
 
     if isinstance(response, Tarefa):
+        log_event("llm_response_validated")
         return response
     if isinstance(response, dict):
         try:
-            return Tarefa.model_validate(response)
+            task = Tarefa.model_validate(response)
+            log_event("llm_response_validated")
+            return task
         except Exception as error:
+            log_event("llm_response_invalid")
             raise ResponseError(
                 "O serviço respondeu, mas os dados da tarefa vieram em formato inválido."
             ) from error
+    log_event("llm_response_invalid")
     raise ResponseError("O serviço respondeu sem uma tarefa válida.")
 
 
